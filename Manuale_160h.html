@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Maintenance — Keestrack</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #F39200;
+    --ink: #1a1a1a;
+    --ink-soft: #555;
+    --paper: #fafafa;
+    --line: #e3e3e3;
+    --warn: #b34700;
+  }
+
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+
+  body {
+    font-family: "Ubuntu", -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    line-height: 1.5;
+    font-size: 16px;
+  }
+
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 20px 18px 18px;
+    border-bottom: 4px solid var(--orange);
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .brand-mark {
+    width: 36px; height: 36px;
+    background: var(--orange);
+    color: var(--ink);
+    font-weight: 900;
+    display: grid; place-items: center;
+    border-radius: 5px;
+    font-size: 16px;
+  }
+  .brand-text .kicker {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--orange);
+    font-weight: 700;
+    display: block;
+  }
+  .brand-text h1 {
+    margin: 2px 0 0;
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+  .brand-text h1 .model {
+    white-space: nowrap;
+    letter-spacing: 0.3px;
+  }
+  .brand-text h1 .elec {
+    color: #00E676;
+    font-weight: 800;
+  }
+
+  .lang-selector {
+    position: relative;
+    display: inline-block;
+    width: 100%;
+    max-width: 260px;
+  }
+  .lang-btn {
+    width: 100%;
+    background: rgba(255,255,255,0.08);
+    border: 1.5px solid rgba(255,255,255,0.15);
+    border-radius: 6px;
+    padding: 9px 12px;
+    cursor: pointer;
+    font-size: 14px;
+    line-height: 1.2;
+    transition: all .15s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #fff;
+    font-family: inherit;
+    font-weight: 600;
+    text-align: left;
+  }
+  .lang-btn:hover { border-color: var(--orange); }
+  .lang-btn.open {
+    border-color: var(--orange);
+    background: rgba(243,146,0,0.12);
+  }
+  .lang-btn .lang-flag {
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .lang-btn .lang-name {
+    flex: 1;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lang-btn .lang-arrow {
+    color: var(--orange);
+    font-size: 12px;
+    transition: transform .2s ease;
+    flex-shrink: 0;
+  }
+  .lang-btn.open .lang-arrow { transform: rotate(180deg); }
+
+  .lang-panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.18);
+    max-height: 280px;
+    overflow-y: auto;
+    z-index: 20;
+    display: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lang-panel.open { display: block; }
+  .lang-option {
+    width: 100%;
+    border: none;
+    background: transparent;
+    padding: 10px 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--ink);
+    text-align: left;
+    border-bottom: 1px solid var(--line);
+  }
+  .lang-option:last-child { border-bottom: none; }
+  .lang-option:hover { background: #fff7e6; }
+  .lang-option.active {
+    background: #fff7e6;
+    color: var(--ink);
+    font-weight: 700;
+  }
+  .lang-option.active::after {
+    content: "✓";
+    margin-left: auto;
+    color: var(--orange);
+    font-weight: bold;
+  }
+  .lang-option .lang-flag { font-size: 18px; line-height: 1; flex-shrink: 0; }
+
+  main {
+    padding: 18px;
+    max-width: 720px;
+    margin: 0 auto;
+  }
+
+  .section {
+    margin-bottom: 26px;
+  }
+  .section-header {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--orange);
+    flex-wrap: wrap;
+  }
+  .section-num {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--orange);
+    font-variant-numeric: tabular-nums;
+    line-height: 1;
+  }
+  .section-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0;
+    flex: 1;
+    min-width: 0;
+  }
+  .section-note {
+    font-size: 12px;
+    color: var(--warn);
+    font-weight: 600;
+    font-style: italic;
+    flex-basis: 100%;
+    margin-top: -2px;
+  }
+
+  ul.items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+  ul.items li {
+    padding: 10px 0 10px 22px;
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+    line-height: 1.5;
+    color: #222;
+    position: relative;
+  }
+  ul.items li::before {
+    content: "";
+    position: absolute;
+    left: 4px;
+    top: 19px;
+    width: 6px;
+    height: 6px;
+    background: var(--orange);
+    border-radius: 50%;
+  }
+  ul.items li:last-child { border-bottom: none; }
+
+  ul.legend {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 2px;
+  }
+  ul.legend li {
+    display: grid;
+    grid-template-columns: 52px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+    line-height: 1.45;
+    color: #222;
+  }
+  ul.legend li:last-child { border-bottom: none; }
+  ul.legend li .tag {
+    margin: 0;
+    text-align: center;
+    width: 100%;
+    padding: 3px 0;
+    vertical-align: baseline;
+  }
+  main[dir="rtl"] ul.legend li .tag { margin: 0; }
+
+  .tag {
+    display: inline-block;
+    background: var(--ink);
+    color: var(--orange);
+    font-weight: 800;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 2px 6px;
+    border-radius: 3px;
+    margin-right: 6px;
+    vertical-align: 2px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .note-banner {
+    margin: 18px;
+    padding: 14px 16px;
+    background: #fff8e7;
+    border-left: 4px solid var(--orange);
+    border-radius: 0 6px 6px 0;
+    font-size: 14px;
+    color: #5a3a00;
+    line-height: 1.5;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .note-icon {
+    color: var(--orange);
+    font-size: 18px;
+    font-weight: bold;
+    flex-shrink: 0;
+    line-height: 1.3;
+  }
+  main[dir="rtl"] .note-banner {
+    border-left: none;
+    border-right: 4px solid var(--orange);
+    border-radius: 6px 0 0 6px;
+  }
+
+  footer {
+    text-align: center;
+    padding: 18px;
+    font-size: 11px;
+    color: var(--ink-soft);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  main[dir="rtl"] .tag { margin-right: 0; margin-left: 6px; }
+  main[dir="rtl"] ul.items li { padding: 10px 22px 10px 0; }
+  main[dir="rtl"] ul.items li::before { left: auto; right: 4px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">K</div>
+    <div class="brand-text">
+      <span class="kicker" data-i18n="kicker">Maintenance Schedule</span>
+      <h1>
+        <span data-i18n="page_title">Weekly Maintenance — Keestrack</span>
+        <span class="model">B5<span class="elec">e</span> &amp; B7<span class="elec">e</span></span>
+      </h1>
+    </div>
+  </div>
+  <div class="lang-selector">
+    <button class="lang-btn" id="langBtn" type="button" aria-haspopup="listbox" aria-expanded="false">
+      <span class="lang-flag" id="currentFlag">🇬🇧</span>
+      <span class="lang-name" id="currentName">English</span>
+      <span class="lang-arrow">▾</span>
+    </button>
+    <div class="lang-panel" id="langPanel" role="listbox"></div>
+  </div>
+</header>
+
+<main id="mainContent">
+
+  <div class="note-banner">
+    <span class="note-icon">⚠</span>
+    <span data-i18n="note_banner">Reminder: weekly maintenance tasks must also be performed before these monthly checks.</span>
+  </div>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">01</span>
+      <h2 class="section-title" data-i18n="sec_lube">Lubrication</h2>
+    </div>
+    <ul class="items">
+      <li data-i18n="m_lub_1">Lubricate cylinders by fully extending and retracting them.</li>
+      <li data-i18n="m_lub_2">Lubricate grease nipples on belt conveyors.</li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">02</span>
+      <h2 class="section-title" data-i18n="sec_insp">Inspection</h2>
+    </div>
+    <ul class="items">
+      <li><span class="tag">VIF</span><span data-i18n="m_ins_1">Check spring operation, abnormal vibrations, and loose wire connections.</span></li>
+      <li><span class="tag">JCR</span><span data-i18n="m_ins_2">Check condition and tension of V-belts.</span></li>
+      <li><span class="tag">MCL</span><span data-i18n="m_ins_3">Check external condition of the gearbox (fouling, oil deposits).</span></li>
+      <li><span class="tag">TRA</span><span data-i18n="m_ins_4">Check gearbox oil level.</span></li>
+      <li><span class="tag">MAG</span><span data-i18n="m_ins_5">Check condition of lifting chains (if installed).</span></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">03</span>
+      <h2 class="section-title" data-i18n="sec_tens">Tensioning &amp; Adjustment</h2>
+    </div>
+    <ul class="items">
+      <li data-i18n="m_ten_1">Check tension of tie-rods and Rosta mounts on conveyors.</li>
+      <li><span class="tag">FEH</span><span data-i18n="m_ten_2">Open and close hopper walls several times.</span></li>
+      <li><span class="tag">TRA</span><span data-i18n="m_ten_3">Check tightening of track shoe bolts.</span></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">04</span>
+      <h2 class="section-title" data-i18n="sec_clean">Cleaning &amp; Drainage</h2>
+    </div>
+    <ul class="items">
+      <li><span class="tag">JCR</span><span class="tag">HYD</span><span data-i18n="m_cln_1">Drain condensation from the electric motor (every 80 h in humid environments).</span></li>
+      <li><span class="tag">WAS</span><span data-i18n="m_cln_2">Clean spray nozzles.</span></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">05</span>
+      <h2 class="section-title" data-i18n="sec_first">First-time Checks</h2>
+      <span class="section-note" data-i18n="sec_first_note">— after commissioning only</span>
+    </div>
+    <ul class="items">
+      <li><span class="tag">MCL</span><span data-i18n="m_fst_1">Check tightening torque of all gearbox bolt couplings: shrink disks, machine-side flanges, motor flanges, and supports.</span></li>
+      <li><span class="tag">TRA</span><span data-i18n="m_fst_2">First gearbox oil replacement.</span></li>
+    </ul>
+  </section>
+
+  <section class="section">
+    <div class="section-header">
+      <span class="section-num">06</span>
+      <h2 class="section-title" data-i18n="sec_legend">Legend</h2>
+    </div>
+    <ul class="legend">
+      <li><span class="tag">ENU</span><span data-i18n="leg_enu">Power unit</span></li>
+      <li><span class="tag">FEH</span><span data-i18n="leg_feh">Feeder hopper</span></li>
+      <li><span class="tag">HYD</span><span data-i18n="leg_hyd">Hydraulic installation</span></li>
+      <li><span class="tag">JCR</span><span data-i18n="leg_jcr">Jaw crusher</span></li>
+      <li><span class="tag">LSC</span><span data-i18n="leg_lsc">Side conveyor</span></li>
+      <li><span class="tag">LUB</span><span data-i18n="leg_lub">Lubrication system (manual or automatic)</span></li>
+      <li><span class="tag">MAG</span><span data-i18n="leg_mag">Magnetic belt separator (option)</span></li>
+      <li><span class="tag">MCL</span><span data-i18n="leg_mcl">Main conveyor</span></li>
+      <li><span class="tag">TRA</span><span data-i18n="leg_tra">Tracks</span></li>
+      <li><span class="tag">VIF</span><span data-i18n="leg_vif">Vibrating feeder</span></li>
+      <li><span class="tag">WAS</span><span data-i18n="leg_was">Dust suppression system</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>Keestrack</footer>
+
+<script>
+const LANGS = [
+  { code: 'en', flag: '🇬🇧', label: 'English',    dir: 'ltr' },
+  { code: 'it', flag: '🇮🇹', label: 'Italiano',   dir: 'ltr' },
+  { code: 'es', flag: '🇪🇸', label: 'Español',    dir: 'ltr' },
+  { code: 'de', flag: '🇩🇪', label: 'Deutsch',    dir: 'ltr' },
+  { code: 'fr', flag: '🇫🇷', label: 'Français',   dir: 'ltr' },
+  { code: 'nl', flag: '🇳🇱', label: 'Nederlands', dir: 'ltr' },
+  { code: 'pt', flag: '🇵🇹', label: 'Português',  dir: 'ltr' },
+  { code: 'no', flag: '🇳🇴', label: 'Norsk',      dir: 'ltr' },
+  { code: 'ro', flag: '🇷🇴', label: 'Română',     dir: 'ltr' },
+  { code: 'pl', flag: '🇵🇱', label: 'Polski',     dir: 'ltr' },
+  { code: 'cs', flag: '🇨🇿', label: 'Čeština',    dir: 'ltr' },
+  { code: 'ru', flag: '🇷🇺', label: 'Русский',    dir: 'ltr' },
+  { code: 'zh', flag: '🇨🇳', label: '中文',         dir: 'ltr' },
+  { code: 'hi', flag: '🇮🇳', label: 'हिन्दी',         dir: 'ltr' },
+  { code: 'ar', flag: '🇸🇦', label: 'العربية',     dir: 'rtl' },
+  { code: 'he', flag: '🇮🇱', label: 'עברית',      dir: 'rtl' }
+];
+
+const T = {
+  en: { kicker:"Maintenance Schedule",page_title:"Monthly Maintenance — Keestrack",note_banner:"Reminder: weekly maintenance tasks must also be performed before these monthly checks.",sec_lube:"Lubrication",sec_insp:"Inspection",sec_tens:"Tensioning & Adjustment",sec_clean:"Cleaning & Drainage",sec_first:"First-time Checks",sec_first_note:"— after commissioning only",m_lub_1:"Lubricate cylinders by fully extending and retracting them.",m_lub_2:"Lubricate grease nipples on belt conveyors.",m_ins_1:"Check spring operation, abnormal vibrations, and loose wire connections.",m_ins_2:"Check condition and tension of V-belts.",m_ins_3:"Check external condition of the gearbox (fouling, oil deposits).",m_ins_4:"Check gearbox oil level.",m_ins_5:"Check condition of lifting chains (if installed).",m_ten_1:"Check tension of tie-rods and Rosta mounts on conveyors.",m_ten_2:"Open and close hopper walls several times.",m_ten_3:"Check tightening of track shoe bolts.",m_cln_1:"Drain condensation from the electric motor (every 80 h in humid environments).",m_cln_2:"Clean spray nozzles.",m_fst_1:"Check tightening torque of all gearbox bolt couplings: shrink disks, machine-side flanges, motor flanges, and supports.",m_fst_2:"First gearbox oil replacement.",sec_legend:"Legend",leg_enu:"Power unit",leg_feh:"Feeder hopper",leg_hyd:"Hydraulic installation",leg_jcr:"Jaw crusher",leg_lsc:"Side conveyor",leg_lub:"Lubrication system (manual or automatic)",leg_mag:"Magnetic belt separator (option)",leg_mcl:"Main conveyor",leg_tra:"Tracks",leg_vif:"Vibrating feeder",leg_was:"Dust suppression system" },
+  it: { kicker:"Piano di Manutenzione",page_title:"Manutenzione Mensile — Keestrack",note_banner:"Promemoria: completare tutte le manutenzioni settimanali prima di eseguire questi controlli mensili.",sec_lube:"Lubrificazione",sec_insp:"Ispezione",sec_tens:"Tensionamento e Regolazione",sec_clean:"Pulizia e Drenaggio",sec_first:"Controlli Iniziali",sec_first_note:"— solo dopo la messa in servizio",m_lub_1:"Lubrificare i cilindri estendendoli e ritraendoli completamente.",m_lub_2:"Lubrificare gli ingrassatori sui nastri trasportatori.",m_ins_1:"Controllare il funzionamento delle molle, vibrazioni anomale e collegamenti elettrici allentati.",m_ins_2:"Controllare condizione e tensione delle cinghie trapezoidali.",m_ins_3:"Controllare le condizioni esterne del riduttore (incrostazioni, depositi di olio).",m_ins_4:"Controllare il livello olio del riduttore.",m_ins_5:"Controllare le condizioni delle catene di sollevamento (se installato).",m_ten_1:"Controllare il tensionamento dei tiranti e dei supporti Rosta sui nastri.",m_ten_2:"Aprire e chiudere più volte le pareti della tramoggia.",m_ten_3:"Controllare il serraggio dei bulloni delle suole dei cingoli.",m_cln_1:"Drenare la condensa dal motore elettrico (ogni 80 h in ambienti umidi).",m_cln_2:"Pulire gli ugelli di spruzzatura.",m_fst_1:"Controllare la coppia di serraggio di tutti gli accoppiamenti bullonati del riduttore: dischi calettatori, flange lato macchina, flange motore e supporti.",m_fst_2:"Primo cambio olio del riduttore.",sec_legend:"Legenda",leg_enu:"Gruppo potenza",leg_feh:"Tramoggia di alimentazione",leg_hyd:"Installazione idraulica",leg_jcr:"Frantoio",leg_lsc:"Nastro trasportatore laterale",leg_lub:"Sistema di lubrificazione (manuale o automatico)",leg_mag:"Separatore magnetico a nastro (opzione)",leg_mcl:"Nastro trasportatore principale",leg_tra:"Cingoli",leg_vif:"Alimentatore vibrante",leg_was:"Sistema di abbattimento polvere" },
+  es: { kicker:"Plan de Mantenimiento",page_title:"Mantenimiento Mensual — Keestrack",note_banner:"Recordatorio: completar todas las tareas de mantenimiento semanal antes de estos controles mensuales.",sec_lube:"Lubricación",sec_insp:"Inspección",sec_tens:"Tensado y Ajuste",sec_clean:"Limpieza y Drenaje",sec_first:"Controles Iniciales",sec_first_note:"— solo después de la puesta en servicio",m_lub_1:"Lubricar los cilindros extendiéndolos y retrayéndolos completamente.",m_lub_2:"Lubricar los engrasadores de las cintas transportadoras.",m_ins_1:"Comprobar el funcionamiento de los muelles, vibraciones anómalas y conexiones eléctricas sueltas.",m_ins_2:"Comprobar la condición y tensión de las correas trapezoidales.",m_ins_3:"Comprobar la condición externa del reductor (suciedad, depósitos de aceite).",m_ins_4:"Comprobar el nivel de aceite del reductor.",m_ins_5:"Comprobar la condición de las cadenas de elevación (si está instalado).",m_ten_1:"Comprobar el tensado de los tirantes y de los soportes Rosta de las cintas.",m_ten_2:"Abrir y cerrar varias veces las paredes de la tolva.",m_ten_3:"Comprobar el apriete de los pernos de las zapatas de las orugas.",m_cln_1:"Drenar la condensación del motor eléctrico (cada 80 h en ambientes húmedos).",m_cln_2:"Limpiar las boquillas pulverizadoras.",m_fst_1:"Comprobar el par de apriete de todos los acoplamientos atornillados del reductor: discos de contracción, bridas lado máquina, bridas motor y soportes.",m_fst_2:"Primer cambio de aceite del reductor.",sec_legend:"Leyenda",leg_enu:"Grupo de potencia",leg_feh:"Tolva de alimentación",leg_hyd:"Instalación hidráulica",leg_jcr:"Trituradora de mandíbulas",leg_lsc:"Cinta lateral",leg_lub:"Sistema de lubricación (manual o automático)",leg_mag:"Separador magnético de cinta (opción)",leg_mcl:"Cinta transportadora principal",leg_tra:"Orugas",leg_vif:"Alimentador vibrante",leg_was:"Sistema de supresión de polvo" },
+  de: { kicker:"Wartungsplan",page_title:"Monatliche Wartung — Keestrack",note_banner:"Hinweis: Alle wöchentlichen Wartungsarbeiten müssen vor diesen monatlichen Prüfungen durchgeführt werden.",sec_lube:"Schmierung",sec_insp:"Inspektion",sec_tens:"Spannung & Einstellung",sec_clean:"Reinigung & Entwässerung",sec_first:"Erstmalige Prüfungen",sec_first_note:"— nur nach Inbetriebnahme",m_lub_1:"Zylinder durch vollständiges Ausfahren und Einfahren schmieren.",m_lub_2:"Schmiernippel an den Förderbändern schmieren.",m_ins_1:"Federbetrieb, ungewöhnliche Vibrationen und lose Kabelverbindungen prüfen.",m_ins_2:"Zustand und Spannung der Keilriemen prüfen.",m_ins_3:"Äußeren Zustand des Getriebes prüfen (Verschmutzung, Ölablagerungen).",m_ins_4:"Getriebeölstand prüfen.",m_ins_5:"Zustand der Hebeketten prüfen (sofern installiert).",m_ten_1:"Spannung der Zugstangen und Rosta-Lager an den Förderbändern prüfen.",m_ten_2:"Trichterwände mehrmals öffnen und schließen.",m_ten_3:"Anzug der Bodenplatten-Schrauben prüfen.",m_cln_1:"Kondenswasser am Elektromotor ablassen (alle 80 h in feuchter Umgebung).",m_cln_2:"Sprühdüsen reinigen.",m_fst_1:"Anzugsmoment aller Schraubverbindungen des Getriebes prüfen: Schrumpfscheiben, maschinenseitige Flansche, Motorflansche und Lagerungen.",m_fst_2:"Erster Getriebeölwechsel.",sec_legend:"Legende",leg_enu:"Antriebsaggregat",leg_feh:"Aufgabetrichter",leg_hyd:"Hydraulikinstallation",leg_jcr:"Backenbrecher",leg_lsc:"Seitenförderer",leg_lub:"Schmiersystem (manuell oder automatisch)",leg_mag:"Magnetbandscheider (Option)",leg_mcl:"Hauptförderband",leg_tra:"Raupenfahrwerk",leg_vif:"Vibrationsförderer",leg_was:"Staubunterdrückungssystem" },
+  fr: { kicker:"Plan de Maintenance",page_title:"Maintenance Mensuelle — Keestrack",note_banner:"Rappel : effectuer toutes les opérations de maintenance hebdomadaire avant ces contrôles mensuels.",sec_lube:"Lubrification",sec_insp:"Inspection",sec_tens:"Tension et Réglage",sec_clean:"Nettoyage et Drainage",sec_first:"Contrôles Initiaux",sec_first_note:"— uniquement après la mise en service",m_lub_1:"Lubrifier les vérins en les sortant et les rentrant complètement.",m_lub_2:"Lubrifier les graisseurs des convoyeurs à bande.",m_ins_1:"Vérifier le fonctionnement des ressorts, les vibrations anormales et les connexions électriques desserrées.",m_ins_2:"Vérifier l\u2019état et la tension des courroies trapézoïdales.",m_ins_3:"Vérifier l'état extérieur du réducteur (encrassement, dépôts d'huile).",m_ins_4:"Vérifier le niveau d'huile du réducteur.",m_ins_5:"Vérifier l'état des chaînes de levage (si installé).",m_ten_1:"Vérifier la tension des tirants et des supports Rosta sur les convoyeurs.",m_ten_2:"Ouvrir et fermer plusieurs fois les parois de la trémie.",m_ten_3:"Vérifier le serrage des boulons des patins de chenille.",m_cln_1:"Drainer la condensation du moteur électrique (toutes les 80 h en environnement humide).",m_cln_2:"Nettoyer les buses de pulvérisation.",m_fst_1:"Vérifier le couple de serrage de tous les accouplements boulonnés du réducteur : disques de frettage, brides côté machine, brides moteur et supports.",m_fst_2:"Première vidange d'huile du réducteur.",sec_legend:"Légende",leg_enu:"Groupe de puissance",leg_feh:"Trémie d'alimentation",leg_hyd:"Installation hydraulique",leg_jcr:"Concasseur à mâchoires",leg_lsc:"Convoyeur latéral",leg_lub:"Système de lubrification (manuel ou automatique)",leg_mag:"Séparateur magnétique à bande (option)",leg_mcl:"Convoyeur principal",leg_tra:"Chenilles",leg_vif:"Alimentateur vibrant",leg_was:"Système d'abattement de poussière" },
+  nl: { kicker:"Onderhoudsschema",page_title:"Maandelijks Onderhoud — Keestrack",note_banner:"Herinnering: voer alle wekelijkse onderhoudstaken uit voordat u deze maandelijkse controles uitvoert.",sec_lube:"Smering",sec_insp:"Inspectie",sec_tens:"Spanning en Afstelling",sec_clean:"Reiniging en Aftappen",sec_first:"Eerste Controles",sec_first_note:"— alleen na inbedrijfstelling",m_lub_1:"Smeer de cilinders door ze volledig uit en in te schuiven.",m_lub_2:"Smeer de smeernippels op de transportbanden.",m_ins_1:"Controleer de werking van de veren, abnormale trillingen en losse kabelverbindingen.",m_ins_2:"Controleer staat en spanning van de V-snaren.",m_ins_3:"Controleer de externe staat van de tandwielkast (vervuiling, olieafzettingen).",m_ins_4:"Controleer het oliepeil van de tandwielkast.",m_ins_5:"Controleer de staat van de hijskettingen (indien geïnstalleerd).",m_ten_1:"Controleer de spanning van de trekstangen en Rosta-steunen op de transportbanden.",m_ten_2:"Open en sluit de trechterwanden meerdere malen.",m_ten_3:"Controleer het aandraaien van de schoenbouten van de rupsbanden.",m_cln_1:"Tap condens af van de elektromotor (elke 80 u in vochtige omgevingen).",m_cln_2:"Reinig de sproeikoppen.",m_fst_1:"Controleer het aandraaikoppel van alle gebouten koppelingen van de tandwielkast: krimpschijven, machinezijde-flenzen, motorflenzen en steunen.",m_fst_2:"Eerste olieverversing van de tandwielkast.",sec_legend:"Legenda",leg_enu:"Aggregaat",leg_feh:"Aanvoertrechter",leg_hyd:"Hydraulische installatie",leg_jcr:"Kaakbreker",leg_lsc:"Zijband",leg_lub:"Smeersysteem (handmatig of automatisch)",leg_mag:"Magnetische bandscheider (optie)",leg_mcl:"Hoofdtransportband",leg_tra:"Rupsbanden",leg_vif:"Trilvoeder",leg_was:"Stofbestrijdingssysteem" },
+  pt: { kicker:"Plano de Manutenção",page_title:"Manutenção Mensal — Keestrack",note_banner:"Lembrete: realizar todas as tarefas de manutenção semanal antes destas verificações mensais.",sec_lube:"Lubrificação",sec_insp:"Inspeção",sec_tens:"Tensionamento e Ajuste",sec_clean:"Limpeza e Drenagem",sec_first:"Verificações Iniciais",sec_first_note:"— apenas após o comissionamento",m_lub_1:"Lubrificar os cilindros estendendo-os e retraindo-os completamente.",m_lub_2:"Lubrificar os bicos de lubrificação nos tapetes transportadores.",m_ins_1:"Verificar o funcionamento das molas, vibrações anómalas e conexões elétricas soltas.",m_ins_2:"Verificar o estado e a tensão das correias trapezoidais.",m_ins_3:"Verificar o estado externo do redutor (sujidade, depósitos de óleo).",m_ins_4:"Verificar o nível de óleo do redutor.",m_ins_5:"Verificar o estado das correntes de elevação (se instalado).",m_ten_1:"Verificar a tensão dos tirantes e dos suportes Rosta nos tapetes.",m_ten_2:"Abrir e fechar várias vezes as paredes da tremonha.",m_ten_3:"Verificar o aperto dos parafusos das sapatas das lagartas.",m_cln_1:"Drenar a condensação do motor elétrico (a cada 80 h em ambientes húmidos).",m_cln_2:"Limpar os bicos pulverizadores.",m_fst_1:"Verificar o binário de aperto de todos os acoplamentos aparafusados do redutor: discos de contração, flanges lado máquina, flanges motor e suportes.",m_fst_2:"Primeira mudança de óleo do redutor.",sec_legend:"Legenda",leg_enu:"Grupo de potência",leg_feh:"Tremonha de alimentação",leg_hyd:"Instalação hidráulica",leg_jcr:"Britador de maxilas",leg_lsc:"Tapete lateral",leg_lub:"Sistema de lubrificação (manual ou automático)",leg_mag:"Separador magnético de tapete (opção)",leg_mcl:"Tapete transportador principal",leg_tra:"Lagartas",leg_vif:"Alimentador vibratório",leg_was:"Sistema de supressão de pó" },
+  no: { kicker:"Vedlikeholdsplan",page_title:"Månedlig vedlikehold — Keestrack",note_banner:"Påminnelse: alle ukentlige vedlikeholdsoppgaver må utføres før disse månedlige kontrollene.",sec_lube:"Smøring",sec_insp:"Inspeksjon",sec_tens:"Stramming og Justering",sec_clean:"Rengjøring og Drenering",sec_first:"Førstegangskontroller",sec_first_note:"— kun etter idriftsettelse",m_lub_1:"Smør sylindrene ved å kjøre dem helt ut og helt inn.",m_lub_2:"Smør smørenipplene på båndtransportørene.",m_ins_1:"Kontroller funksjonen til fjærene, unormale vibrasjoner og løse kabelforbindelser.",m_ins_2:"Kontroller tilstand og spenning på kileremmene.",m_ins_3:"Kontroller utvendig tilstand på girkassen (forurensning, oljeavleiringer).",m_ins_4:"Kontroller oljenivået i girkassen.",m_ins_5:"Kontroller tilstanden til løftekjedene (hvis installert).",m_ten_1:"Kontroller spenningen på trekkstenger og Rosta-festene på transportørene.",m_ten_2:"Åpne og lukk trakthvene flere ganger.",m_ten_3:"Kontroller stramming av beltesko-boltene.",m_cln_1:"Tøm kondens fra elektromotoren (hver 80 t i fuktige miljøer).",m_cln_2:"Rengjør sprøytedyser.",m_fst_1:"Kontroller tiltrekkingsmoment på alle skrueforbindelser på girkassen: krympeskiver, maskinside-flenser, motorflenser og lagre.",m_fst_2:"Første oljeskift på girkassen.",sec_legend:"Tegnforklaring",leg_enu:"Kraftaggregat",leg_feh:"Matetrakt",leg_hyd:"Hydraulisk installasjon",leg_jcr:"Kjeftknuser",leg_lsc:"Sidebånd",leg_lub:"Smøresystem (manuelt eller automatisk)",leg_mag:"Magnetisk båndskiller (opsjon)",leg_mcl:"Hovedbånd",leg_tra:"Belter",leg_vif:"Vibrasjonsmater",leg_was:"Støvdempingssystem" },
+  ro: { kicker:"Plan de Mentenanță",page_title:"Mentenanță Lunară — Keestrack",note_banner:"Memento: efectuați toate sarcinile de mentenanță săptămânală înainte de aceste verificări lunare.",sec_lube:"Lubrifiere",sec_insp:"Inspecție",sec_tens:"Tensionare și Reglare",sec_clean:"Curățare și Drenare",sec_first:"Verificări Inițiale",sec_first_note:"— doar după punerea în funcțiune",m_lub_1:"Lubrifiați cilindrii prin extinderea și retragerea lor completă.",m_lub_2:"Lubrifiați gresoarele de pe benzile transportoare.",m_ins_1:"Verificați funcționarea arcurilor, vibrațiile anormale și conexiunile electrice slăbite.",m_ins_2:"Verificați starea și tensiunea curelelor trapezoidale.",m_ins_3:"Verificați starea exterioară a reductorului (murdărie, depuneri de ulei).",m_ins_4:"Verificați nivelul uleiului din reductor.",m_ins_5:"Verificați starea lanțurilor de ridicare (dacă este instalat).",m_ten_1:"Verificați tensionarea tiranților și a suporturilor Rosta de pe benzile transportoare.",m_ten_2:"Deschideți și închideți de mai multe ori pereții buncărului.",m_ten_3:"Verificați strângerea șuruburilor papucilor șenilelor.",m_cln_1:"Drenați condensul de pe motorul electric (la fiecare 80 h în medii umede).",m_cln_2:"Curățați duzele de pulverizare.",m_fst_1:"Verificați cuplul de strângere al tuturor cuplajelor cu șuruburi ale reductorului: discuri de contracție, flanșe parte mașină, flanșe motor și suporturi.",m_fst_2:"Prima schimbare a uleiului din reductor.",sec_legend:"Legendă",leg_enu:"Grup de putere",leg_feh:"Buncăr de alimentare",leg_hyd:"Instalație hidraulică",leg_jcr:"Concasor cu fălci",leg_lsc:"Bandă laterală",leg_lub:"Sistem de lubrifiere (manual sau automat)",leg_mag:"Separator magnetic cu bandă (opțiune)",leg_mcl:"Banda transportoare principală",leg_tra:"Șenile",leg_vif:"Alimentator vibrant",leg_was:"Sistem de reducere a prafului" },
+  pl: { kicker:"Plan Konserwacji",page_title:"Konserwacja Miesięczna — Keestrack",note_banner:"Przypomnienie: wykonać wszystkie zadania konserwacji tygodniowej przed tymi miesięcznymi kontrolami.",sec_lube:"Smarowanie",sec_insp:"Inspekcja",sec_tens:"Naprężanie i Regulacja",sec_clean:"Czyszczenie i Odprowadzanie",sec_first:"Pierwsze Kontrole",sec_first_note:"— tylko po uruchomieniu",m_lub_1:"Nasmaruj cylindry, w pełni je wysuwając i wsuwając.",m_lub_2:"Nasmaruj smarowniczki na przenośnikach taśmowych.",m_ins_1:"Sprawdź działanie sprężyn, nieprawidłowe wibracje i poluzowane połączenia elektryczne.",m_ins_2:"Sprawdź stan i napięcie pasków klinowych.",m_ins_3:"Sprawdź stan zewnętrzny przekładni (zanieczyszczenia, wycieki oleju).",m_ins_4:"Sprawdź poziom oleju w przekładni.",m_ins_5:"Sprawdź stan łańcuchów podnoszących (jeśli zainstalowane).",m_ten_1:"Sprawdź naprężenie ściągów i podpór Rosta na przenośnikach.",m_ten_2:"Otwórz i zamknij kilkakrotnie ściany zasobnika.",m_ten_3:"Sprawdź dokręcenie śrub łopatek gąsienic.",m_cln_1:"Odprowadź kondensat z silnika elektrycznego (co 80 h w wilgotnych warunkach).",m_cln_2:"Wyczyść dysze rozpylające.",m_fst_1:"Sprawdź moment dokręcenia wszystkich połączeń śrubowych przekładni: tarcze skurczowe, kołnierze od strony maszyny, kołnierze silnika i podpory.",m_fst_2:"Pierwsza wymiana oleju w przekładni.",sec_legend:"Legenda",leg_enu:"Agregat zasilający",leg_feh:"Zasobnik podający",leg_hyd:"Instalacja hydrauliczna",leg_jcr:"Kruszarka szczękowa",leg_lsc:"Przenośnik boczny",leg_lub:"System smarowania (ręczny lub automatyczny)",leg_mag:"Separator magnetyczny taśmowy (opcja)",leg_mcl:"Przenośnik główny",leg_tra:"Gąsienice",leg_vif:"Podajnik wibracyjny",leg_was:"System odpylania" },
+  cs: { kicker:"Plán údržby",page_title:"Měsíční údržba — Keestrack",note_banner:"Připomenutí: před těmito měsíčními kontrolami proveďte všechny týdenní úkoly údržby.",sec_lube:"Mazání",sec_insp:"Inspekce",sec_tens:"Napínání a Seřízení",sec_clean:"Čištění a Odvodnění",sec_first:"První Kontroly",sec_first_note:"— pouze po uvedení do provozu",m_lub_1:"Namažte válce úplným vysunutím a zasunutím.",m_lub_2:"Namažte mazací hlavice na pásových dopravnících.",m_ins_1:"Zkontrolujte funkci pružin, abnormální vibrace a uvolněné kabelové spoje.",m_ins_2:"Zkontrolujte stav a napnutí klínových řemenů.",m_ins_3:"Zkontrolujte vnější stav převodovky (znečištění, olejové úsady).",m_ins_4:"Zkontrolujte hladinu oleje v převodovce.",m_ins_5:"Zkontrolujte stav zvedacích řetězů (pokud jsou nainstalovány).",m_ten_1:"Zkontrolujte napnutí táhel a uložení Rosta na dopravnících.",m_ten_2:"Několikrát otevřete a zavřete stěny násypky.",m_ten_3:"Zkontrolujte utažení šroubů pásových desek.",m_cln_1:"Vypusťte kondenzát z elektromotoru (každých 80 h ve vlhkém prostředí).",m_cln_2:"Vyčistěte rozprašovací trysky.",m_fst_1:"Zkontrolujte utahovací moment všech šroubových spojů převodovky: lisované kotouče, příruby strany stroje, příruby motoru a uložení.",m_fst_2:"První výměna oleje v převodovce.",sec_legend:"Legenda",leg_enu:"Pohonný agregát",leg_feh:"Násypka",leg_hyd:"Hydraulická instalace",leg_jcr:"Čelisťový drtič",leg_lsc:"Boční dopravník",leg_lub:"Mazací systém (manuální nebo automatický)",leg_mag:"Magnetický pásový separátor (volitelné)",leg_mcl:"Hlavní dopravník",leg_tra:"Pásy",leg_vif:"Vibrační podavač",leg_was:"Systém potlačení prachu" },
+  ru: { kicker:"График технического обслуживания",page_title:"Ежемесячное обслуживание — Keestrack",note_banner:"Напоминание: перед этими ежемесячными проверками выполните все задачи еженедельного обслуживания.",sec_lube:"Смазка",sec_insp:"Проверка",sec_tens:"Натяжение и Регулировка",sec_clean:"Очистка и Слив",sec_first:"Первоначальные Проверки",sec_first_note:"— только после ввода в эксплуатацию",m_lub_1:"Смажьте цилиндры путём полного выдвижения и втягивания.",m_lub_2:"Смажьте маслёнки на ленточных конвейерах.",m_ins_1:"Проверьте работу пружин, посторонние вибрации и ослабленные электрические соединения.",m_ins_2:"Проверьте состояние и натяжение клиновых ремней.",m_ins_3:"Проверьте внешнее состояние редуктора (загрязнение, масляные отложения).",m_ins_4:"Проверьте уровень масла в редукторе.",m_ins_5:"Проверьте состояние подъёмных цепей (если установлены).",m_ten_1:"Проверьте натяжение тяг и опор Rosta на конвейерах.",m_ten_2:"Несколько раз откройте и закройте стенки бункера.",m_ten_3:"Проверьте затяжку болтов траков гусениц.",m_cln_1:"Слейте конденсат из электродвигателя (каждые 80 ч во влажной среде).",m_cln_2:"Очистите распылительные форсунки.",m_fst_1:"Проверьте момент затяжки всех болтовых соединений редуктора: усадочные диски, фланцы со стороны машины, фланцы двигателя и опоры.",m_fst_2:"Первая замена масла в редукторе.",sec_legend:"Условные обозначения",leg_enu:"Силовой агрегат",leg_feh:"Загрузочный бункер",leg_hyd:"Гидравлическая установка",leg_jcr:"Щековая дробилка",leg_lsc:"Боковой конвейер",leg_lub:"Система смазки (ручная или автоматическая)",leg_mag:"Магнитный ленточный сепаратор (опция)",leg_mcl:"Главный конвейер",leg_tra:"Гусеницы",leg_vif:"Вибрационный питатель",leg_was:"Система пылеподавления" },
+  zh: { kicker:"维护计划",page_title:"每月维护 — Keestrack",note_banner:"提醒：执行这些每月检查之前，必须先完成所有每周维护任务。",sec_lube:"润滑",sec_insp:"检查",sec_tens:"张紧与调整",sec_clean:"清洁与排水",sec_first:"首次检查",sec_first_note:"— 仅在调试后",m_lub_1:"通过完全伸出和缩回油缸进行润滑。",m_lub_2:"润滑皮带输送机上的注油嘴。",m_ins_1:"检查弹簧工作情况、异常振动以及松动的电气连接。",m_ins_2:"检查 V 型皮带的状态和张力。",m_ins_3:"检查减速箱外部状况 (污垢、油渍)。",m_ins_4:"检查减速箱油位。",m_ins_5:"检查提升链的状况 (如已安装)。",m_ten_1:"检查输送机上的拉杆和 Rosta 支座的张力。",m_ten_2:"多次打开和关闭料斗壁。",m_ten_3:"检查履带板螺栓的紧固情况。",m_cln_1:"排放电机内的冷凝水 (潮湿环境下每 80 小时一次)。",m_cln_2:"清洁喷嘴。",m_fst_1:"检查减速箱所有螺栓联轴器的紧固扭矩：胀紧套、机器侧法兰、电机法兰和支座。",m_fst_2:"首次更换减速箱油。",sec_legend:"图例",leg_enu:"动力机组",leg_feh:"给料斗",leg_hyd:"液压装置",leg_jcr:"颚式破碎机",leg_lsc:"侧输送机",leg_lub:"润滑系统 (手动或自动)",leg_mag:"磁性带式分离器 (选配)",leg_mcl:"主输送机",leg_tra:"履带",leg_vif:"振动给料机",leg_was:"除尘系统" },
+  hi: { kicker:"रखरखाव कार्यक्रम",page_title:"मासिक रखरखाव — Keestrack",note_banner:"अनुस्मारक: इन मासिक जाँचों से पहले सभी साप्ताहिक रखरखाव कार्य पूरे करें।",sec_lube:"स्नेहन",sec_insp:"निरीक्षण",sec_tens:"तनाव और समायोजन",sec_clean:"सफाई और निकासी",sec_first:"पहली बार जाँच",sec_first_note:"— केवल कमीशनिंग के बाद",m_lub_1:"सिलेंडरों को पूरी तरह से बाहर और अंदर करके स्नेहन करें।",m_lub_2:"बेल्ट कन्वेयर पर ग्रीस निप्पल को स्नेहन दें।",m_ins_1:"स्प्रिंग के काम करने, असामान्य कंपन और ढीले तार कनेक्शन की जाँच करें।",m_ins_2:"V-बेल्ट की स्थिति और तनाव की जाँच करें।",m_ins_3:"गियरबॉक्स की बाहरी स्थिति की जाँच करें (गंदगी, तेल जमाव)।",m_ins_4:"गियरबॉक्स तेल स्तर की जाँच करें।",m_ins_5:"उठाने वाली श्रृंखलाओं की स्थिति की जाँच करें (यदि स्थापित हो)।",m_ten_1:"कन्वेयर पर टाई-रॉड और Rosta माउंट के तनाव की जाँच करें।",m_ten_2:"हॉपर की दीवारों को कई बार खोलें और बंद करें।",m_ten_3:"ट्रैक शू बोल्ट की कसावट की जाँच करें।",m_cln_1:"इलेक्ट्रिक मोटर से संघनन निकालें (आर्द्र वातावरण में हर 80 घंटे)।",m_cln_2:"स्प्रे नोजल साफ करें।",m_fst_1:"गियरबॉक्स के सभी बोल्ट कपलिंग का कसने वाला टॉर्क जाँचें: श्रिंक डिस्क, मशीन-साइड फ्लैंग, मोटर फ्लैंग और सपोर्ट।",m_fst_2:"गियरबॉक्स का पहला तेल परिवर्तन।",sec_legend:"विवरण",leg_enu:"पावर यूनिट",leg_feh:"फीडर हॉपर",leg_hyd:"हाइड्रोलिक स्थापना",leg_jcr:"जॉ क्रशर",leg_lsc:"साइड कन्वेयर",leg_lub:"स्नेहन प्रणाली (मैनुअल या स्वचालित)",leg_mag:"चुंबकीय बेल्ट विभाजक (विकल्प)",leg_mcl:"मुख्य कन्वेयर",leg_tra:"ट्रैक्स",leg_vif:"कंपन फीडर",leg_was:"धूल दमन प्रणाली" },
+  ar: { kicker:"جدول الصيانة",page_title:"الصيانة الشهرية — Keestrack",note_banner:"تذكير: يجب إتمام جميع مهام الصيانة الأسبوعية قبل إجراء هذه الفحوصات الشهرية.",sec_lube:"التزييت",sec_insp:"التفتيش",sec_tens:"الشد والتعديل",sec_clean:"التنظيف والتصريف",sec_first:"الفحوصات الأولى",sec_first_note:"— فقط بعد التشغيل الأولي",m_lub_1:"زيّت الأسطوانات بإخراجها وإدخالها بالكامل.",m_lub_2:"زيّت فوهات الشحم على السيور الناقلة.",m_ins_1:"افحص عمل الزنبركات والاهتزازات غير الطبيعية والوصلات الكهربائية المفكوكة.",m_ins_2:"افحص حالة وشد السيور المثلثة (V-belt).",m_ins_3:"افحص الحالة الخارجية لعلبة التروس (الأوساخ، رواسب الزيت).",m_ins_4:"افحص مستوى زيت علبة التروس.",m_ins_5:"افحص حالة سلاسل الرفع (إذا كانت مركّبة).",m_ten_1:"افحص شد قضبان الشد ودعامات Rosta على السيور.",m_ten_2:"افتح وأغلق جدران القادوس عدة مرات.",m_ten_3:"افحص شد براغي نعال الجنازير.",m_cln_1:"صرّف الماء المتكثف من المحرك الكهربائي (كل 80 ساعة في البيئات الرطبة).",m_cln_2:"نظّف فوهات الرش.",m_fst_1:"افحص عزم شد جميع وصلات البراغي في علبة التروس: أقراص الانكماش، شفاه جهة الآلة، شفاه المحرك والدعامات.",m_fst_2:"أول تغيير لزيت علبة التروس.",sec_legend:"وسيلة الإيضاح",leg_enu:"مجموعة القدرة",leg_feh:"قادوس التغذية",leg_hyd:"التركيب الهيدروليكي",leg_jcr:"كسارة فكية",leg_lsc:"السير الجانبي",leg_lub:"نظام التزييت (يدوي أو آلي)",leg_mag:"فاصل مغناطيسي شريطي (خيار)",leg_mcl:"السير الناقل الرئيسي",leg_tra:"الجنازير",leg_vif:"مغذٍ اهتزازي",leg_was:"نظام كبح الغبار" },
+  he: { kicker:"תוכנית תחזוקה",page_title:"תחזוקה חודשית — Keestrack",note_banner:"תזכורת: יש להשלים את כל משימות התחזוקה השבועיות לפני ביצוע בדיקות חודשיות אלו.",sec_lube:"סיכה",sec_insp:"בדיקה",sec_tens:"מתיחה וכיוונון",sec_clean:"ניקוי וניקוז",sec_first:"בדיקות ראשוניות",sec_first_note:"— רק לאחר הפעלה ראשונית",m_lub_1:"סוך את הצילינדרים על-ידי הוצאתם והכנסתם המלאה.",m_lub_2:"סוך את פטמות הסיכה במסועי הרצועה.",m_ins_1:"בדוק את פעולת הקפיצים, רעידות חריגות וחיבורי חוטים רופפים.",m_ins_2:"בדוק את מצב ומתיחות רצועות ה-V.",m_ins_3:"בדוק את המצב החיצוני של תיבת ההילוכים (לכלוך, משקעי שמן).",m_ins_4:"בדוק את מפלס השמן בתיבת ההילוכים.",m_ins_5:"בדוק את מצב שרשראות ההרמה (אם מותקנות).",m_ten_1:"בדוק את מתיחות מוטות המתיחה ותושבות Rosta במסועים.",m_ten_2:"פתח וסגור את דפנות המשפך מספר פעמים.",m_ten_3:"בדוק את הידוק ברגי נעלי הזחל.",m_cln_1:"נקז את עיבוי המים מהמנוע החשמלי (כל 80 שעות בסביבה לחה).",m_cln_2:"נקה את חרירי הריסוס.",m_fst_1:"בדוק את מומנט ההידוק של כל חיבורי הברגים בתיבת ההילוכים: דיסקות התכווצות, אוגנים בצד המכונה, אוגני מנוע ותומכות.",m_fst_2:"החלפת שמן ראשונה בתיבת ההילוכים.",sec_legend:"מקרא",leg_enu:"יחידת כוח",leg_feh:"משפך הזנה",leg_hyd:"התקנה הידראולית",leg_jcr:"מכתש לסתות",leg_lsc:"מסוע צד",leg_lub:"מערכת סיכה (ידנית או אוטומטית)",leg_mag:"מפריד מגנטי רצועה (אופציה)",leg_mcl:"מסוע ראשי",leg_tra:"זחלים",leg_vif:"מזין רטטי",leg_was:"מערכת דיכוי אבק" }
+};
+
+const langBtn      = document.getElementById('langBtn');
+const langPanel    = document.getElementById('langPanel');
+const currentFlag  = document.getElementById('currentFlag');
+const currentName  = document.getElementById('currentName');
+const mainContent  = document.getElementById('mainContent');
+
+// Build dropdown options
+LANGS.forEach(l => {
+  const opt = document.createElement('button');
+  opt.type = 'button';
+  opt.className = 'lang-option';
+  opt.setAttribute('data-lang', l.code);
+  opt.setAttribute('role', 'option');
+  opt.innerHTML = `<span class="lang-flag">${l.flag}</span><span>${l.label}</span>`;
+  opt.onclick = () => { setLang(l.code); closePanel(); };
+  langPanel.appendChild(opt);
+});
+
+function openPanel() {
+  langPanel.classList.add('open');
+  langBtn.classList.add('open');
+  langBtn.setAttribute('aria-expanded', 'true');
+}
+function closePanel() {
+  langPanel.classList.remove('open');
+  langBtn.classList.remove('open');
+  langBtn.setAttribute('aria-expanded', 'false');
+}
+langBtn.onclick = (e) => {
+  e.stopPropagation();
+  langPanel.classList.contains('open') ? closePanel() : openPanel();
+};
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('.lang-selector')) closePanel();
+});
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closePanel();
+});
+
+function setLang(code) {
+  const lang = LANGS.find(l => l.code === code);
+  if (!lang) return;
+
+  // lang attribute on <html> for screen readers; dir applied ONLY to <main>
+  // so the header (and language selector) stays in its fixed LTR position
+  document.documentElement.lang = code;
+  mainContent.dir = lang.dir;
+
+  const dict = T[code] || T.en;
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (dict[key] !== undefined) el.textContent = dict[key];
+  });
+
+  // Update dropdown button display
+  currentFlag.textContent = lang.flag;
+  currentName.textContent = lang.label;
+
+  // Update active state in panel
+  document.querySelectorAll('.lang-option').forEach(o => {
+    o.classList.toggle('active', o.getAttribute('data-lang') === code);
+  });
+
+  document.title = (dict.page_title || 'Monthly Maintenance — Keestrack') + ' B5e & B7e';
+}
+
+setLang('en');
+</script>
+</body>
+</html>
